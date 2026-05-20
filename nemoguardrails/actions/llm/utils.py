@@ -461,6 +461,10 @@ def _extract_user_text_from_event(event_text: Union[str, List[Dict[str, Any]]]) 
     return event_text
 
 
+def _escape_colang_quoted_text(text: str) -> str:
+    return text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
 def get_colang_history(
     events: List[dict],
     include_texts: bool = True,
@@ -504,7 +508,8 @@ def get_colang_history(
 
         for idx, event in enumerate(events):
             if event["type"] == "UserMessage" and include_texts:
-                history += f'user "{_extract_user_text_from_event(event["text"])}"\n'
+                user_text = _escape_colang_quoted_text(_extract_user_text_from_event(event["text"]))
+                history += f'user "{user_text}"\n'
             elif event["type"] == "UserIntent":
                 if include_texts:
                     history += f"  {event['intent']}\n"
