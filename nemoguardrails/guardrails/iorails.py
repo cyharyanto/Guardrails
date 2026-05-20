@@ -56,6 +56,7 @@ from nemoguardrails.guardrails.telemetry import (
     stream_active_metric,
     traced_request,
 )
+from nemoguardrails.instrumentation import setup_introspection
 from nemoguardrails.llm.taskmanager import LLMTaskManager
 from nemoguardrails.rails.llm.buffer import get_buffer_strategy
 from nemoguardrails.rails.llm.config import RailsConfig, _get_flow_name
@@ -134,6 +135,8 @@ class IORails:
         """Build the engine registry and rails manager from the given config."""
         self._running = False
         self.config = config
+
+        setup_introspection()
 
         # Create the OTEL tracer (if enabled in config).
         # Pass to EngineRegistry and RailsManager to keep all spans consistent under parent

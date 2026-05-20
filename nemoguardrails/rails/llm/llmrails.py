@@ -63,6 +63,7 @@ from nemoguardrails.context import (
     raw_llm_request,
     streaming_handler_var,
 )
+from nemoguardrails.instrumentation import setup_introspection
 from nemoguardrails.embeddings.index import EmbeddingsIndex
 from nemoguardrails.embeddings.providers import register_embedding_provider
 from nemoguardrails.embeddings.providers.base import EmbeddingModel
@@ -159,6 +160,8 @@ class LLMRails:
         else:
             self.llm = llm
         self.verbose = verbose
+
+        setup_introspection()
 
         if self.verbose:
             set_verbose(True, llm_calls=True)

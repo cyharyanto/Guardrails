@@ -34,6 +34,7 @@ from pydantic import BaseModel, ValidationError
 from starlette.responses import RedirectResponse, StreamingResponse
 
 from nemoguardrails import LLMRails, RailsConfig, utils
+from nemoguardrails.instrumentation import introspection_context
 from nemoguardrails.rails.llm.config import Model
 from nemoguardrails.rails.llm.options import GenerationResponse
 from nemoguardrails.server.datastore.datastore import DataStore
@@ -580,22 +581,28 @@ async def chat_completion(body: GuardrailsChatCompletionRequest, request: Reques
 
         if body.stream:
             # Use stream_async for streaming with output rails support
-            stream_iterator = llm_rails.stream_async(
-                messages=messages,
-                options=generation_options,
-                state=body.guardrails.state,
-            )
+            async def stream_with_introspection_context():
+                with introspection_context(conversation_id=body.guardrails.thread_id):
+                    async for chunk in llm_rails.stream_async(
+                        messages=messages,
+                        options=generation_options,
+                        state=body.guardrails.state,
+                    ):
+                        yield chunk
+
+            stream_iterator = stream_with_introspection_context()
 
             return StreamingResponse(
                 _format_streaming_response(stream_iterator, model_name=body.model),
                 media_type="text/event-stream",
             )
         else:
-            res = await llm_rails.generate_async(
-                messages=messages,
-                options=generation_options,
-                state=body.guardrails.state,
-            )
+            with introspection_context(conversation_id=body.guardrails.thread_id):
+                res = await llm_rails.generate_async(
+                    messages=messages,
+                    options=generation_options,
+                    state=body.guardrails.state,
+                )
 
             # Extract bot message for thread storage if needed
             bot_message = extract_bot_message_from_response(res)

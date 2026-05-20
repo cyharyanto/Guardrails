@@ -80,6 +80,7 @@ openai = { version = ">=1.0.0,<3.0.0", optional = true }
 
 # tracing
 opentelemetry-api = { version = ">=1.27.0,<2.0.0", optional = true }
+introspection-sdk = { version = ">=0.4.2,<0.5.0", optional = true, python = ">=3.11,<3.14" }
 aiofiles = { version = ">=24.1.0", optional = true }
 
 # eval
@@ -115,7 +116,7 @@ chainlit = { version = "^2.11.0", optional = true }
 sdd = ["presidio-analyzer", "presidio-anonymizer"]
 eval = ["tqdm", "numpy", "streamlit", "tornado"]
 gcp = ["google-cloud-language"]
-tracing = ["opentelemetry-api", "aiofiles"]
+tracing = ["opentelemetry-api", "introspection-sdk", "aiofiles"]
 jailbreak = ["yara-python"]
 multilingual = ["fast-langdetect"]
 server = ["aiofiles", "openai", "fastapi", "starlette", "uvicorn", "watchdog"]
@@ -132,6 +133,7 @@ all = [
   "openai",
   "google-cloud-language",
   "opentelemetry-api",
+  "introspection-sdk",
   "aiofiles",
   "yara-python",
   "fast-langdetect",
